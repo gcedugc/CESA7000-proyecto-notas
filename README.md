@@ -38,4 +38,9 @@ La escala de calificaciones es la habitual: Suspenso (menos de 5), Aprobado (de 
 
 ## Tests
 
-En `tests/notas.test.js` hay tres tests de ejemplo escritos para Jest. El proyecto no incluye Jest ni su configuración: forma parte del trabajo.
+Para instalar las dependencias y ejecutar las tres pruebas de ejemplo de `tests/notas.test.js` con Jest, ejecuta desde la raíz del proyecto:
+
+```sh
+npm ci
+npm test
+```
