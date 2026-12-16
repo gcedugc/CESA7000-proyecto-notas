@@ -1,0 +1,70 @@
+name: CESA7000 CI-CD
+on:
+  push:
+    branches: [main, feature/9-github-actions]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar-publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SONAR_HOST_URL: http://127.0.0.1:9000
+      DOCKERHUB_IMAGE: eduuugc/cesa7000-notas
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Identificar imagen
+        run: echo "IMAGE_TAG=gha-$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+      - name: Pruebas y cobertura
+        run: npm run test:coverage
+      - name: Iniciar SonarQube temporal
+        run: |
+          sudo sysctl -w vm.max_map_count=524288
+          docker run -d --name sonar-actions -p 127.0.0.1:9000:9000 sonarqube:community
+          python3 .github/scripts/sonar-temporal.py
+      - name: Calidad con SonarQube
+        run: npm exec --yes -- @sonar/scan@5.1.0 -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300 -Dsonar.scm.revision="$(git rev-parse HEAD)"
+      - name: Guardar resultado de calidad
+        if: always() && env.SONAR_TOKEN != ''
+        run: |
+          mkdir -p reports
+          curl --fail --silent --show-error -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/qualitygates/project_status?projectKey=cesa7000-notas" > reports/sonarqube-qualitygate.json
+          curl --fail --silent --show-error -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/measures/component?component=cesa7000-notas&metricKeys=coverage,duplicated_lines_density,reliability_rating,security_rating,sqale_rating" > reports/sonarqube-metricas.json
+      - name: Construir imagen Docker
+        run: docker build --pull --progress=plain -t "api-notas:$IMAGE_TAG" .
+      - name: Seguridad con Trivy
+        run: sh jenkins/trivy.sh
+      - name: Publicar en Docker Hub
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          DOCKERHUB_USER: eduuugc
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: sh jenkins/publicar-dockerhub.sh
+      - name: Guardar evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-${{ github.run_number }}
+          path: |
+            coverage/
+            reports/
+          retention-days: 30
+      - name: Detener SonarQube
+        if: always()
+        run: docker rm -f sonar-actions || true

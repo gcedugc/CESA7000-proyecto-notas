@@ -174,6 +174,29 @@ docker pull eduuugc/cesa7000-notas:COMMIT
 docker run --rm -p 127.0.0.1:3002:3000 eduuugc/cesa7000-notas:COMMIT
 ```
 
+## GitHub Actions
+
+El workflow `.github/workflows/ci.yml` ejecuta pruebas, SonarQube, construcción
+Docker y Trivy en Ubuntu. Reutiliza los scripts de Trivy y publicación de
+Jenkins. Las pull requests ejecutan las comprobaciones y solo main publica.
+Las etiquetas de Actions llevan el prefijo `gha-` para distinguirlas de Jenkins.
+
+Guarda el token de lectura y escritura de Docker Hub en el secreto del
+repositorio `DOCKERHUB_TOKEN`, desde Settings, Secrets and variables, Actions.
+Los tokens de Jenkins no se transfieren automáticamente a GitHub.
+
+Actions crea un SonarQube temporal y un token limitado al proyecto en cada
+ejecución. No necesita acceso al SonarQube del ordenador, pero pierde el
+historial de análisis entre ejecuciones. Los informes de calidad, cobertura,
+Trivy y publicación se conservan como artefactos durante 30 días.
+
+Jenkins conserva el entorno y su historial de SonarQube, y requiere mantener
+el controlador y el agente. Actions proporciona ejecutores temporales y
+disparadores integrados de push y pull request, con tiempo adicional de
+arranque de SonarQube y consumo de minutos del plan de GitHub. Ambos aplican
+los mismos controles antes de publicar. Las reglas sobre código nuevo de
+SonarQube pueden producir resultados distintos al no compartir historial.
+
 ## Rutas
 
 | Ruta | Ejemplo | Respuesta |
