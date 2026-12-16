@@ -38,9 +38,15 @@ La escala de calificaciones es la habitual: Suspenso (menos de 5), Aprobado (de 
 
 ## Tests
 
-Para instalar las dependencias y ejecutar las tres pruebas de ejemplo de `tests/notas.test.js` con Jest, ejecuta desde la raíz del proyecto:
+Para instalar las dependencias y ejecutar las pruebas de Jest, usa estos comandos desde la raíz del proyecto:
 
 ```sh
 npm ci
 npm test
 ```
+
+`npm run test:coverage` mide la cobertura de todo `src/` y genera el informe
+`coverage/lcov-report/index.html`. Las pruebas unitarias cubren los cálculos,
+los límites de calificación y los errores de validación. Las pruebas HTTP usan
+un puerto local temporal y verifican las respuestas 200, 400, 404 y 405.
+Queda pendiente probar el arranque directo mediante `npm start`.

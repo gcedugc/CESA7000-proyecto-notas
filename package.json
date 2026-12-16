@@ -5,7 +5,11 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "test:coverage": "npm test -- --coverage"
+  },
+  "jest": {
+    "collectCoverageFrom": ["src/**/*.js"]
   },
   "license": "ISC",
   "type": "commonjs",
