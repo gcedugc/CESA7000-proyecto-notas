@@ -55,5 +55,15 @@ pipeline {
                 sh 'docker image inspect --format="{{.Id}}" "api-notas:$IMAGE_TAG"'
             }
         }
+        stage('Seguridad con Trivy') {
+            steps {
+                sh 'sh jenkins/trivy.sh'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'reports/*', allowEmptyArchive: true
+                }
+            }
+        }
     }
 }
