@@ -129,6 +129,30 @@ Jenkins omite la construcción. Los informes de cobertura disponibles quedan
 en los artefactos de la ejecución. La imagen local se etiqueta con los
 primeros 12 caracteres del commit y su identificador aparece en la consola.
 
+## Análisis de la imagen con Trivy
+
+Después de construir la imagen, Jenkins ejecuta Trivy 0.76.0 fijado por digest.
+El script `jenkins/trivy.sh` analiza los paquetes de la imagen local y genera
+informes JSON y texto en `reports/`. Guarda también el ID de la imagen
+y la versión del analizador. Jenkins archiva estos archivos incluso si falla
+el control. La base de vulnerabilidades se actualiza al ejecutar el análisis.
+
+El criterio inicial bloquea la ejecución si aparecen vulnerabilidades HIGH o
+CRITICAL, incluidas las que aún no tienen corrección. Este criterio es una
+decisión del proyecto. Los errores del analizador también detienen el pipeline.
+Las incidencias deben revisarse antes de publicar la imagen.
+
+El contenedor del analizador usa el socket Docker del entorno local y un
+volumen de caché llamado `cesa7000-trivy-cache`.
+
+La primera comprobación detectó 38 hallazgos HIGH, 33 MEDIUM y 11 LOW.
+Se actualizaron los paquetes de Alpine y se retiraron npm y Yarn de la
+imagen de producción, porque la API no los necesita para ejecutarse.
+El segundo análisis de la imagen corregida no detectó vulnerabilidades
+con la base consultada. Se verificó también la respuesta HTTP de la API
+y su ejecución como usuario node. Estos resultados pueden cambiar
+cuando se actualice la base de vulnerabilidades.
+
 ## Rutas
 
 | Ruta | Ejemplo | Respuesta |

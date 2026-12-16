@@ -3,3 +3,4 @@ coverage/
 .jenkins-agent-secret
 .env
 .scannerwork/
+reports/
