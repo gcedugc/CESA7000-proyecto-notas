@@ -1,0 +1,31 @@
+name: cesa7000
+services:
+  jenkins:
+    image: jenkins/jenkins:lts-jdk21
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+
+  agente:
+    profiles: [ci]
+    build: ./jenkins
+    depends_on: [jenkins]
+    environment:
+      JENKINS_URL: http://jenkins:8080/
+      JENKINS_AGENT_NAME: notas-docker
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+      JENKINS_WEB_SOCKET: "true"
+      JENKINS_SECRET: "@/run/secrets/agente"
+    secrets: [agente]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "${DOCKER_GID:-0}"
+
+secrets:
+  agente:
+    file: ./.jenkins-agent-secret
+
+volumes:
+  jenkins_home:

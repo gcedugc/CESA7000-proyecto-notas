@@ -30,6 +30,70 @@ La API solo usa módulos incluidos en Node.js. La imagen ejecuta el servidor
 como usuario `node` y copia únicamente el código de la aplicación. Jest se
 ejecuta fuera de la imagen de producción.
 
+## Jenkins local
+
+Con Docker Desktop en marcha, ejecuta desde la raíz del proyecto:
+
+```sh
+docker compose up -d jenkins
+docker compose ps
+```
+
+Abre http://127.0.0.1:8080 y completa el asistente de instalación la primera
+vez. Para obtener la clave inicial en una terminal privada, ejecuta
+`docker compose exec -T jenkins cat /var/jenkins_home/secrets/initialAdminPassword`.
+No incluyas esa salida en las capturas. Instala los complementos sugeridos
+y crea el usuario administrador local.
+
+Usa `docker compose stop jenkins` para detener el servicio. El volumen
+`jenkins_home` conserva los ajustes al volver a arrancarlo. El controlador
+solo publica su interfaz en el equipo local. El agente de ejecución se
+configura por separado.
+
+### Agente de ejecución
+
+En Administrar Jenkins, abre Nodos y crea un agente permanente llamado
+`notas-docker`. Configura un ejecutor, directorio remoto `/home/jenkins/agent`,
+etiqueta `notas-docker` y uso exclusivo para trabajos con esa etiqueta.
+Selecciona el método en el que el agente se conecta al controlador.
+
+Tras guardar, copia únicamente el secreto del agente en el archivo local
+`.jenkins-agent-secret` de la raíz del proyecto, como texto sin comillas.
+Git ignora este archivo. No lo incluyas en capturas ni en el ZIP de entrega.
+
+```sh
+docker compose up -d --build agente
+docker compose exec agente docker version
+```
+
+Comprueba en Nodos que el agente aparece conectado. Se comunica por
+WebSocket en la red de Compose. La imagen incluye Node.js 24, npm, Git
+y el cliente Docker con Buildx. El socket permite controlar el motor Docker
+del equipo, por lo que este agente se reserva para código de confianza.
+Para detenerlo, ejecuta `docker compose stop agente`.
+
+### Comprobación del acceso a GitHub
+
+En Jenkins, crea una credencial de tipo usuario y contraseña con ID
+`github-notas-lectura`. Usa como contraseña un token de GitHub limitado
+a la lectura de contenidos de este repositorio. Guarda el token únicamente
+en el almacén de credenciales de Jenkins.
+
+Para comprobar la conexión, crea una tarea Pipeline con este script:
+
+```groovy
+node('notas-docker') {
+    stage('Clonar main') {
+        git branch: 'main', credentialsId: 'github-notas-lectura',
+            url: 'https://github.com/gcedugc/CESA7000-proyecto-notas.git'
+        sh 'git log -1 --oneline && test -f src/server.js'
+    }
+}
+```
+
+Comprueba en la consola que la tarea se ejecuta en `notas-docker`, muestra
+el commit de `main` y termina con `SUCCESS`.
+
 ## Rutas
 
 | Ruta | Ejemplo | Respuesta |
