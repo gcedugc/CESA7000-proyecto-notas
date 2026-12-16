@@ -94,6 +94,22 @@ node('notas-docker') {
 Comprueba en la consola que la tarea se ejecuta en `notas-docker`, muestra
 el commit de `main` y termina con `SUCCESS`.
 
+### Pipeline de integración continua
+
+Crea una tarea de tipo Pipeline llamada `CESA7000-CI`. En la definición
+selecciona **Pipeline script from SCM** y configura Git con estos valores:
+
+- Repositorio: `https://github.com/gcedugc/CESA7000-proyecto-notas.git`
+- Credencial: `github-notas-lectura`
+- Rama: `*/main` (para validar una rama antes de fusionarla, usa su nombre en lugar de `main`)
+- Ruta del script: `Jenkinsfile`
+
+Pulsa **Construir ahora**. El agente clona la revisión seleccionada, instala
+las dependencias del archivo de bloqueo y ejecuta Jest. Si las pruebas fallan,
+Jenkins omite la construcción. Los informes de cobertura disponibles quedan
+en los artefactos de la ejecución. La imagen local se etiqueta con los
+primeros 12 caracteres del commit y su identificador aparece en la consola.
+
 ## Rutas
 
 | Ruta | Ejemplo | Respuesta |
