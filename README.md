@@ -94,6 +94,25 @@ node('notas-docker') {
 Comprueba en la consola que la tarea se ejecuta en `notas-docker`, muestra
 el commit de `main` y termina con `SUCCESS`.
 
+### SonarQube local
+
+Ejecuta `docker compose up -d sonarqube` y espera a que
+http://127.0.0.1:9000/api/system/status indique `UP`. La base de datos
+integrada se usa para la práctica local. Los datos se conservan en volúmenes.
+
+1. Abre http://127.0.0.1:9000, cambia la contraseña inicial y crea un proyecto
+   local con clave `cesa7000-notas`, nombre `CESA7000 - API de notas` y rama `main`.
+2. Genera un token de análisis limitado al proyecto. Guárdalo en Jenkins
+   como credencial de tipo **Secret text** con ID `sonarqube-notas`.
+3. Arranca el agente y ejecuta la tarea de integración. Desde la red de
+   Compose el servidor se llama `http://sonarqube:9000`.
+
+El analizador lee `sonar-project.properties` e importa la cobertura de Jest
+desde `coverage/lcov.info`. Jenkins espera hasta 300 segundos el resultado
+del control de calidad. Un error de análisis, un tiempo de espera agotado
+o un control fallido impiden construir la imagen. Consulta el detalle en
+el panel de SonarQube y en la salida de consola de Jenkins.
+
 ### Pipeline de integración continua
 
 Crea una tarea de tipo Pipeline llamada `CESA7000-CI`. En la definición
