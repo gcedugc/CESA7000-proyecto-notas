@@ -153,6 +153,27 @@ con la base consultada. Se verificó también la respuesta HTTP de la API
 y su ejecución como usuario node. Estos resultados pueden cambiar
 cuando se actualice la base de vulnerabilidades.
 
+## Publicación en Docker Hub
+
+El pipeline publica en `eduuugc/cesa7000-notas` únicamente cuando ejecuta
+la rama `main` y las etapas anteriores terminan correctamente. Las ramas
+de trabajo omiten la publicación. La etiqueta identifica el commit.
+
+Crea el repositorio `cesa7000-notas` en la cuenta `eduuugc` de Docker Hub
+y un token con permisos de lectura y escritura. Guarda el usuario y el token
+en Jenkins como credencial de tipo usuario y contraseña con ID
+`dockerhub-notas`. El token se introduce en el campo contraseña.
+
+El script usa un directorio temporal para la sesión de Docker y lo elimina
+al finalizar. Los artefactos `dockerhub-enlace.txt` y `dockerhub-digest.json`
+permiten localizar la imagen publicada. Para probarla, sustituye COMMIT
+por la etiqueta que muestra Jenkins:
+
+```sh
+docker pull eduuugc/cesa7000-notas:COMMIT
+docker run --rm -p 127.0.0.1:3002:3000 eduuugc/cesa7000-notas:COMMIT
+```
+
 ## Rutas
 
 | Ruta | Ejemplo | Respuesta |

@@ -12,8 +12,9 @@ pipeline {
         stage('Clonar repositorio') {
             steps {
                 deleteDir()
-                checkout scm
                 script {
+                    def revision = checkout scm
+                    env.SOURCE_BRANCH = revision.GIT_BRANCH
                     env.IMAGE_TAG = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
                 }
                 sh 'git log -1 --oneline'
@@ -62,6 +63,25 @@ pipeline {
             post {
                 always {
                     archiveArtifacts artifacts: 'reports/*', allowEmptyArchive: true
+                }
+            }
+        }
+        stage('Publicar en Docker Hub') {
+            when {
+                expression { env.SOURCE_BRANCH in ['origin/main', 'main'] }
+            }
+            environment {
+                DOCKERHUB_IMAGE = 'eduuugc/cesa7000-notas'
+            }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-notas',
+                    usernameVariable: 'DOCKERHUB_USER', passwordVariable: 'DOCKERHUB_TOKEN')]) {
+                    sh 'sh jenkins/publicar-dockerhub.sh'
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'reports/dockerhub-*', allowEmptyArchive: true
                 }
             }
         }
