@@ -2,3 +2,4 @@ node_modules/
 coverage/
 .jenkins-agent-secret
 .env
+.scannerwork/

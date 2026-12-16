@@ -37,6 +37,18 @@ pipeline {
             }
         }
 
+        stage('Calidad con SonarQube') {
+            environment {
+                SONAR_HOST_URL = 'http://sonarqube:9000'
+            }
+            steps {
+                sh 'test -s coverage/lcov.info'
+                withCredentials([string(credentialsId: 'sonarqube-notas', variable: 'SONAR_TOKEN')]) {
+                    sh 'npm exec --yes -- @sonar/scan@5.1.0 -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300'
+                }
+            }
+        }
+
         stage('Construir imagen Docker') {
             steps {
                 sh 'docker build --progress=plain -t "api-notas:$IMAGE_TAG" .'
