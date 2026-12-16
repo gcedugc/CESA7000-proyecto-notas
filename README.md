@@ -14,6 +14,22 @@ npm start
 
 El servidor escucha en http://localhost:3000. El puerto se puede cambiar con la variable de entorno `PORT`.
 
+## Ejecución con Docker
+
+Desde la raíz del proyecto, con Docker en ejecución:
+
+```sh
+docker build -t api-notas:local .
+docker run --rm -d --name cesa7000-notas -p 127.0.0.1:3000:3000 api-notas:local
+```
+
+Abre http://127.0.0.1:3000/media?notas=5,7,9 para comprobar que la media
+es 7. Para detener y retirar el contenedor, ejecuta `docker stop cesa7000-notas`.
+
+La API solo usa módulos incluidos en Node.js. La imagen ejecuta el servidor
+como usuario `node` y copia únicamente el código de la aplicación. Jest se
+ejecuta fuera de la imagen de producción.
+
 ## Rutas
 
 | Ruta | Ejemplo | Respuesta |
